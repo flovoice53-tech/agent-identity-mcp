@@ -36,6 +36,12 @@ export interface ToolDeps {
   maxWaitMs?: number;
   // Lower bound on wait_for_test_sms's poll interval.
   minIntervalMs?: number;
+  // Longest mailbox lifetime a caller may ask for. Free: 60. The paid
+  // endpoint raises it (receivemail Pro mailboxes live up to 24h).
+  maxTtlMinutes?: number;
+  // Paid endpoint only: adds get_otp_code (relies on receivemail's Pro `otp`
+  // field, so receivemailToken must be a Pro key).
+  includeOtpTool?: boolean;
   // Called once per tool call (failures flagged with error: true), for usage metering. Omitted ->
   // no logging and get_usage_stats is not registered.
   logUsage?: (toolName: string, opts?: { client?: string; durationMs?: number; error?: boolean }) => void;
@@ -85,6 +91,23 @@ async function getTestMailboxMessages(deps: ToolDeps, address: string) {
   // bans promoted content in tool results).
   const data = (await res.json()) as { address: string; messages: unknown[] };
   return { address: data.address, messages: data.messages };
+}
+
+
+// Polls a mailbox until a message carries a verification code (receivemail
+// Pro adds an `otp` field to each message), or the wait runs out.
+async function waitForOtp(deps: ToolDeps, address: string, timeoutMs: number, intervalMs: number) {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const { messages } = await getTestMailboxMessages(deps, address);
+    for (const message of messages as Array<{ otp?: unknown; from?: unknown; subject?: unknown }>) {
+      if (typeof message.otp === "string" && message.otp.length > 0) {
+        return { found: true, otp: message.otp, from: message.from ?? null, subject: message.subject ?? null };
+      }
+    }
+    if (Date.now() + intervalMs >= deadline) return { found: false, otp: null };
+    await new Promise((resolve) => setTimeout(resolve, intervalMs));
+  }
 }
 
 class EsimError extends Error {}
@@ -158,9 +181,9 @@ export function buildServer(deps: ToolDeps): McpServer {
           .number()
           .int()
           .positive()
-          .max(60)
+          .max(deps.maxTtlMinutes ?? 60)
           .default(15)
-          .describe("How long the address stays valid, in minutes (max 60)."),
+          .describe(`How long the address stays valid, in minutes (max ${deps.maxTtlMinutes ?? 60}).`),
       },
     },
     async ({ ttlMinutes }) => {
@@ -334,6 +357,36 @@ export function buildServer(deps: ToolDeps): McpServer {
       }
     },
   );
+
+  if (deps.includeOtpTool) {
+    server.registerTool(
+      "get_otp_code",
+      {
+        title: "Wait for a verification code in a test mailbox",
+        annotations: { title: "Wait for a verification code in a test mailbox", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+        description:
+          "Block until an email on an address from create_test_email carries a verification code, and return just the code (no HTML parsing). Times out if none arrives.",
+        inputSchema: {
+          address: z.string().describe("The address returned by create_test_email."),
+          timeoutMs: z.number().int().positive().default(60_000).describe("Max time to wait, in ms."),
+          intervalMs: z.number().int().positive().default(3_000).describe("Poll interval, in ms."),
+        },
+      },
+      async ({ address, timeoutMs, intervalMs }) => {
+        const started = Date.now();
+        try {
+          const result = text(
+            await waitForOtp(deps, address, Math.min(timeoutMs, maxWaitMs), Math.max(intervalMs, minIntervalMs)),
+          );
+          deps.logUsage?.("get_otp_code", { ...callInfo(), durationMs: Date.now() - started });
+          return result;
+        } catch (error) {
+          deps.logUsage?.("get_otp_code", { ...callInfo(), durationMs: Date.now() - started, error: true });
+          return errorText(error);
+        }
+      },
+    );
+  }
 
   if (deps.getUsageStats) {
     server.registerTool(
