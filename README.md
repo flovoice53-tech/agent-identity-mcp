@@ -2,6 +2,8 @@
 
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/flovoice53-tech/agent-identity-mcp)
 
+[![Agent Identity MCP server](https://mcprush.com/badge/flovoice53-tech-agent-identity-mcp/card.svg)](https://mcprush.com/to/flovoice53-tech-agent-identity-mcp?ref=badge)
+
 MCP server that gives an AI agent a throwaway test identity — a real disposable email address and a real UK phone number — so it can sign up for something it's testing and read back the verification email/SMS itself, without a human in the loop.
 
 Bundles two existing services:
