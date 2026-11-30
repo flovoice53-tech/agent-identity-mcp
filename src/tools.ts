@@ -257,7 +257,7 @@ export function buildServer(deps: ToolDeps): McpServer {
       title: "Rent a real test phone number",
       annotations: { title: "Rent a real test phone number", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
       description:
-        "Rent a real UK phone number for a given service so it can receive an SMS/OTP verification code. Debits the account balance. Returns a rentalId.",
+        "Rent a real UK phone number for a given service so it can receive an SMS/OTP verification code. Debits the account balance. Returns the rentalId and, when the server provides them, the phone number, its expiry, chargedCents and balanceAfterCents.",
       inputSchema: {
         serviceSlug: z
           .string()
