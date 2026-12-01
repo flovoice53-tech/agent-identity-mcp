@@ -53,6 +53,10 @@ Building or testing an AI shopping agent (ACP/agentic commerce)? [acp-sandbox](h
 
 Ship your own signup/verification flow? [otp-watch](https://otpwatch.flo-voice1.com) uses the same underlying real phone numbers and disposable mailboxes to answer a different question: is your OTP/verification SMS or email actually arriving, and how fast? Point your own cron/CI at it to catch a broken delivery pipeline before your users do.
 
+## More from Flovoice SRL
+
+Built and run by [Flovoice SRL](https://flo-voice.com), a one-person company in Romania. See the rest of our developer tools and live demos there.
+
 ## License
 
 MIT
