@@ -69,7 +69,7 @@
     {
       "name": "list_services",
       "title": "List phone-verification services",
-      "description": "List the services a real UK phone number can be rented for (WhatsApp, Telegram, Google, Discord, etc.), with prices.",
+      "description": "List the signup/verification flows a real UK phone number can be rented for, with prices. Use this for flows you own or are otherwise allowed to test — not to create accounts on a third party's service without its permission.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -82,13 +82,13 @@
     {
       "name": "rent_test_phone_number",
       "title": "Rent a real test phone number",
-      "description": "Rent a real UK phone number for a given service so it can receive an SMS/OTP verification code. Debits the account balance. Returns a rentalId to check with wait_for_test_sms.",
+      "description": "Rent a real UK phone number for a flow you own or are allowed to test, so it can receive an SMS/OTP verification code. Debits the account balance. Returns a rentalId to check with wait_for_test_sms.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "serviceSlug": {
             "type": "string",
-            "description": "Service slug from list_services, e.g. \"whatsapp\", \"google\", \"discord\"."
+            "description": "Service slug from list_services."
           },
           "period": {
             "default": "instant",

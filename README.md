@@ -12,6 +12,8 @@ Bundles two existing services:
 
 See it in use: [Signup Sandbox](https://sandbox.flo-voice1.com) is an AI agent that tests a signup flow end to end with a disposable inbox like this one and reports where it breaks (live demo).
 
+**Intended use**: testing a signup/verification flow you own or are otherwise allowed to test — QA, CI runs, staging environments, agent evals. Not for creating accounts on a third party's service without its permission.
+
 ## Status: published on npm and the official MCP registry
 
 `create_test_email` no longer needs any receivemail.dev credential — mailbox creation is public/self-serve (rate-limited: 20/min per IP, 5,000/day total). The only credential needed is your own `SMS_FLORIN_API_KEY`, for the phone-number tools.

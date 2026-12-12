@@ -3,7 +3,7 @@ import { SmsFlorinClient, SmsFlorinError } from "sms-florin";
 import { z } from "zod";
 import type { UsageStats } from "@sms-florin/mcpmeter";
 
-export const VERSION = "0.1.6";
+export const VERSION = "0.1.8";
 export const SIGNUP_URL = "https://flo-voice1.com/register";
 export const API_KEY_URL = "https://flo-voice1.com/api-access";
 export const TOP_UP_URL = "https://flo-voice1.com/topup";
@@ -228,7 +228,7 @@ export function buildServer(deps: ToolDeps): McpServer {
       title: "List phone-verification services",
       annotations: { title: "List phone-verification services", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
       description:
-        "List the services a real UK phone number can be rented for (WhatsApp, Telegram, Google, Discord, etc.), with prices in EUR.",
+        "List the signup/verification flows a real UK phone number can be rented for, with prices in EUR. Use this for flows you own or are otherwise allowed to test — not to create accounts on a third party's service without its permission.",
       inputSchema: {},
     },
     async () => {
@@ -257,11 +257,9 @@ export function buildServer(deps: ToolDeps): McpServer {
       title: "Rent a real test phone number",
       annotations: { title: "Rent a real test phone number", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
       description:
-        "Rent a real UK phone number for a given service so it can receive an SMS/OTP verification code. Debits the account balance. Returns the rentalId and, when the server provides them, the phone number, its expiry, chargedCents and balanceAfterCents.",
+        "Rent a real UK phone number for a flow you own or are allowed to test, so it can receive an SMS/OTP verification code. Debits the account balance. Returns the rentalId and, when the server provides them, the phone number, its expiry, chargedCents and balanceAfterCents.",
       inputSchema: {
-        serviceSlug: z
-          .string()
-          .describe('Service slug from list_services, e.g. "whatsapp", "google", "discord".'),
+        serviceSlug: z.string().describe("Service slug from list_services."),
         period: z
           .enum(["instant", "monthly"])
           .default("instant")
