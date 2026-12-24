@@ -4,6 +4,8 @@
 
 [![Agent Identity MCP server](https://mcprush.com/badge/flovoice53-tech-agent-identity-mcp/card.svg)](https://mcprush.com/to/flovoice53-tech-agent-identity-mcp?ref=badge)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-flovoice53-tech-agent-identity-mcp-81502fc0/badge.svg)](https://www.tensorblock.co/mcp/servers/github-flovoice53-tech-agent-identity-mcp-81502fc0)
+
 MCP server that gives an AI agent a throwaway test identity — a real disposable email address and a real UK phone number — so it can sign up for something it's testing and read back the verification email/SMS itself, without a human in the loop.
 
 Bundles two existing services:
